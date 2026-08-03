@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulasi AKM Lintas Mata Pelajaran — SMP Kabupaten Garut</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#0B3D62;
+    --navy-dark:#082C48;
+    --blue:#1B6CA8;
+    --gold:#C9962B;
+    --red:#C63A3A;
+    --green:#2E8B57;
+    --bg:#EEF2F6;
+    --card:#FFFFFF;
+    --ink:#1E293B;
+    --ink-soft:#5B6B7D;
+    --line:#DCE4EC;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Inter',sans-serif;
+    background:
+      radial-gradient(1200px 400px at 90% -10%, rgba(201,150,43,0.10), transparent),
+      radial-gradient(1000px 500px at -10% 0%, rgba(27,108,168,0.10), transparent),
+      var(--bg);
+    color:var(--ink);
+    min-height:100vh;
+  }
+  h1,h2,h3,h4{font-family:'Poppins',sans-serif; margin:0;}
+  .hidden{display:none !important;}
+  .app-header{
+    background:linear-gradient(135deg, var(--navy) 0%, var(--navy-dark) 100%);
+    color:#fff;
+    padding:18px 24px;
+    display:flex;
+    align-items:center;
+    gap:16px;
+    box-shadow:0 4px 18px rgba(11,61,98,0.25);
+    position:sticky; top:0; z-index:50;
+  }
+  .app-header .emblem{
+    width:52px;height:52px;border-radius:50%;
+    background:radial-gradient(circle at 30% 30%, #ffe9b8, var(--gold) 70%);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Poppins',sans-serif; font-weight:800; color:var(--navy-dark);
+    font-size:13px; letter-spacing:0.5px; flex-shrink:0;
+    box-shadow: inset 0 0 0 3px rgba(255,255,255,0.6), 0 2px 8px rgba(0,0,0,0.25);
+  }
+  .app-header .titles{line-height:1.25;}
+  .app-header .eyebrow{
+    font-size:11px; letter-spacing:1.5px; text-transform:uppercase;
+    color:#BFD6EA; font-weight:600;
+  }
+  .app-header h1{font-size:16px; font-weight:700;}
+  .app-header .sub{font-size:12px; color:#AFC7DD; margin-top:2px;}
+  .app-header .spacer{flex:1;}
+  .app-header .student-chip{
+    background:rgba(255,255,255,0.08);
+    border:1px solid rgba(255,255,255,0.18);
+    border-radius:999px;
+    padding:8px 14px;
+    font-size:12.5px;
+    display:flex; gap:8px; align-items:center;
+  }
+  .app-header .student-chip b{font-weight:600;}
+  .container{max-width:980px;margin:0 auto;padding:28px 20px 80px;}
+
+  /* ===== ENTRY SCREEN ===== */
+  .entry-wrap{
+    max-width:620px;margin:40px auto;
+    background:var(--card);
+    border-radius:20px;
+    box-shadow:0 20px 50px rgba(11,61,98,0.14);
+    overflow:hidden;
+    border:1px solid var(--line);
+  }
+  .entry-banner{
+    background:linear-gradient(120deg, var(--navy) 0%, var(--blue) 100%);
+    color:#fff; padding:34px 32px 60px;
+    position:relative;
+  }
+  .entry-banner::after{
+    content:"";
+    position:absolute; left:0; right:0; bottom:-1px; height:36px;
+    background:var(--card);
+    border-radius:24px 24px 0 0;
+  }
+  .entry-banner .tag{
+    display:inline-block; background:rgba(255,255,255,0.15); border:1px solid rgba(255,255,255,0.3);
+    padding:4px 12px; border-radius:999px; font-size:11px; letter-spacing:1px; text-transform:uppercase; margin-bottom:14px;
+  }
+  .entry-banner h1{font-size:22px; line-height:1.4;}
+  .entry-banner p{font-size:13px; color:#DCEAF6; margin-top:8px; line-height:1.5;}
+  .entry-form{padding:8px 32px 34px; position:relative;}
+  .field{margin-bottom:16px;}
+  .field label{display:block; font-size:12.5px; font-weight:600; color:var(--ink-soft); margin-bottom:6px;}
+  .field input, .field select{
+    width:100%; padding:11px 13px; border-radius:10px; border:1.5px solid var(--line);
+    font-family:'Inter',sans-serif; font-size:14px; color:var(--ink); background:#FAFCFE;
+    transition:border-color .15s;
+  }
+  .field input:focus, .field select:focus{outline:none; border-color:var(--blue); background:#fff;}
+  .field-row{display:flex; gap:12px;}
+  .field-row .field{flex:1;}
+  .btn{
+    appearance:none; border:none; cursor:pointer; font-family:'Inter',sans-serif;
+    font-weight:600; border-radius:10px; padding:12px 20px; font-size:14px;
+    transition:transform .1s, box-shadow .15s, background .15s;
+  }
+  .btn:active{transform:translateY(1px);}
+  .btn-primary{
+    background:linear-gradient(120deg, var(--blue), var(--navy)); color:#fff; width:100%;
+    box-shadow:0 8px 20px rgba(27,108,168,0.3);
+  }
+  .btn-primary:hover{box-shadow:0 10px 24px rgba(27,108,168,0.4);}
+  .btn-gold{background:var(--gold); color:#fff;}
+  .btn-outline{background:#fff; color:var(--navy); border:1.5px solid var(--line);}
+  .btn-outline:hover{border-color:var(--blue);}
+  .btn:disabled{opacity:0.45; cursor:not-allowed;}
+  .hint-err{color:var(--red); font-size:12px; margin-top:6px; min-height:16px;}
+
+  /* ===== INFO PAGE ===== */
+  .info-card{
+    background:var(--card); border-radius:16px; border:1px solid var(--line);
+    padding:26px 28px; margin-bottom:18px; box-shadow:0 6px 18px rgba(11,61,98,0.06);
+  }
+  .info-card h2{font-size:17px; color:var(--navy); margin-bottom:10px;}
+  .info-card p, .info-card li{font-size:13.5px; line-height:1.7; color:var(--ink);}
+  .info-card ul{margin:8px 0 0; padding-left:20px;}
+  .badge-row{display:flex; flex-wrap:wrap; gap:8px; margin-top:14px;}
+  .badge{
+    background:#EAF2FA; color:var(--navy); font-size:11.5px; font-weight:600;
+    padding:6px 12px; border-radius:999px; border:1px solid #D3E4F1;
+  }
+  .note{
+    background:#FFF8E8; border:1px solid #F0DFA9; color:#7A5E12; font-size:12.5px;
+    padding:12px 14px; border-radius:10px; margin-top:14px; line-height:1.6;
+  }
+  .topbar-actions{display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; flex-wrap:wrap; gap:10px;}
+  .breadcrumb{font-size:12.5px; color:var(--ink-soft);}
+  .breadcrumb b{color:var(--navy);}
+
+  /* ===== HUB ===== */
+  .overall-progress{
+    background:var(--card); border-radius:16px; padding:20px 24px; margin-bottom:22px;
+    border:1px solid var(--line); box-shadow:0 6px 18px rgba(11,61,98,0.06);
+    display:flex; align-items:center; gap:20px; flex-wrap:wrap;
+  }
+  .ring{width:64px;height:64px; border-radius:50%; flex-shrink:0;
+    background:conic-gradient(var(--gold) calc(var(--pct)*1%), #E7ECF2 0);
+    display:flex; align-items:center; justify-content:center;}
+  .ring-inner{width:48px;height:48px;border-radius:50%; background:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:13px; color:var(--navy);}
+  .overall-progress .txt h3{font-size:15px; color:var(--navy);}
+  .overall-progress .txt p{font-size:12.5px; color:var(--ink-soft); margin-top:4px;}
+  .overall-progress .spacer{flex:1;}
+
+  .grid-cards{display:grid; grid-template-columns:repeat(auto-fill, minmax(260px,1fr)); gap:16px;}
+  .subject-card{
+    background:var(--card); border-radius:16px; padding:20px; border:1px solid var(--line);
+    box-shadow:0 6px 16px rgba(11,61,98,0.06); display:flex; flex-direction:column; gap:10px;
+    transition:transform .15s, box-shadow .15s;
+  }
+  .subject-card:hover{transform:translateY(-3px); box-shadow:0 12px 24px rgba(11,61,98,0.12);}
+  .subject-card .icon{
+    width:44px;height:44px;border-radius:12px; display:flex; align-items:center; justify-content:center;
+    font-size:20px; background:linear-gradient(135deg,#EAF2FA,#DDEAF6);
+  }
+  .subject-card h4{font-size:14.5px; color:var(--ink); line-height:1.3;}
+  .status-pill{
+    align-self:flex-start; font-size:11px; font-weight:700; padding:4px 10px; border-radius:999px;
+    letter-spacing:0.3px;
+  }
+  .st-belum{background:#EEF1F5; color:#64748B;}
+  .st-proses{background:#FFF3D6; color:#93650B;}
+  .st-selesai{background:#E4F5EA; color:#1E7A46;}
+  .subject-card .card-foot{display:flex; justify-content:space-between; align-items:center; margin-top:auto;}
+  .subject-card .score-txt{font-size:12.5px; color:var(--ink-soft); font-weight:600;}
+  .card-btn{
+    border:none; cursor:pointer; padding:8px 14px; border-radius:8px; font-size:12.5px; font-weight:700;
+    font-family:'Inter',sans-serif;
+  }
+  .card-btn.mulai{background:var(--navy); color:#fff;}
+  .card-btn.lanjut{background:var(--gold); color:#fff;}
+  .card-btn.lihat{background:#fff; color:var(--navy); border:1.5px solid var(--navy);}
+
+  .final-cta{
+    margin-top:26px; padding:22px 26px; border-radius:16px;
+    background:linear-gradient(120deg, var(--navy), var(--blue));
+    color:#fff; display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;
+  }
+  .final-cta h3{font-size:15.5px;}
+  .final-cta p{font-size:12.5px; color:#D9E8F6; margin-top:4px;}
+
+  /* ===== QUIZ SCREEN ===== */
+  .quiz-head{
+    background:var(--card); border-radius:16px; padding:18px 22px; margin-bottom:18px;
+    border:1px solid var(--line); box-shadow:0 6px 16px rgba(11,61,98,0.06);
+  }
+  .quiz-head .row1{display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;}
+  .quiz-head .subj-title{font-size:15.5px; color:var(--navy); font-weight:700; display:flex; align-items:center; gap:8px;}
+  .timer-chip{background:#F2F6FA; color:var(--navy); font-size:12px; font-weight:700; padding:6px 12px; border-radius:999px; border:1px solid var(--line);}
+  .progress-bar{height:8px; background:#E7ECF2; border-radius:999px; overflow:hidden;}
+  .progress-bar > div{height:100%; background:linear-gradient(90deg, var(--gold), var(--blue)); border-radius:999px; transition:width .25s;}
+  .progress-label{font-size:11.5px; color:var(--ink-soft); margin-top:6px; text-align:right;}
+
+  .question-card{
+    background:var(--card); border-radius:16px; padding:26px 26px 22px; border:1px solid var(--line);
+    box-shadow:0 8px 22px rgba(11,61,98,0.08);
+  }
+  .stim-box{
+    background:#F6F9FC; border-left:4px solid var(--blue); padding:14px 16px; border-radius:8px;
+    font-size:13.5px; color:var(--ink); line-height:1.65; margin-bottom:16px; font-style:italic;
+  }
+  .q-text{font-size:15.5px; font-weight:600; color:var(--ink); line-height:1.55; margin-bottom:18px;}
+  .options{display:flex; flex-direction:column; gap:10px;}
+  .option{
+    display:flex; align-items:center; gap:12px; padding:13px 16px; border:1.5px solid var(--line);
+    border-radius:11px; cursor:pointer; font-size:13.8px; background:#FDFEFE; transition:all .12s;
+  }
+  .option:hover{border-color:var(--blue); background:#F5FAFF;}
+  .option .letter{
+    width:26px;height:26px; border-radius:8px; background:#EEF2F6; color:var(--ink-soft); font-weight:700;
+    font-size:12.5px; display:flex; align-items:center; justify-content:center; flex-shrink:0;
+  }
+  .option.selected{border-color:var(--blue); background:#EAF3FC;}
+  .option.selected .letter{background:var(--blue); color:#fff;}
+  .quiz-nav{display:flex; justify-content:space-between; align-items:center; margin-top:20px;}
+  .quiz-nav .btn-outline{padding:11px 18px;}
+
+  /* ===== RESULT SCREEN ===== */
+  .result-hero{
+    background:linear-gradient(120deg, var(--navy), var(--blue)); color:#fff; border-radius:18px;
+    padding:30px 28px; text-align:center; margin-bottom:20px;
+  }
+  .result-hero .score-big{font-size:44px; font-weight:800; font-family:'Poppins',sans-serif;}
+  .result-hero .score-sub{font-size:13px; color:#DCEAF6; margin-top:4px;}
+  .result-hero .kategori{
+    display:inline-block; margin-top:12px; padding:6px 16px; border-radius:999px; font-size:12.5px; font-weight:700;
+    background:rgba(255,255,255,0.15); border:1px solid rgba(255,255,255,0.3);
+  }
+  .review-item{
+    background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 16px; margin-bottom:10px;
+  }
+  .review-item .rq{font-size:13.3px; font-weight:600; margin-bottom:8px;}
+  .review-item .ra{font-size:12.5px; padding:6px 10px; border-radius:8px; margin-bottom:4px;}
+  .ra.correct{background:#E4F5EA; color:#1E7A46;}
+  .ra.wrong{background:#FCEAEA; color:#B23434;}
+  .ra.your{background:#F2F6FA; color:var(--ink-soft);}
+
+  /* ===== FINAL SUMMARY ===== */
+  .final-table{width:100%; border-collapse:collapse; background:var(--card); border-radius:14px; overflow:hidden; border:1px solid var(--line);}
+  .final-table th, .final-table td{padding:11px 14px; font-size:13px; text-align:left; border-bottom:1px solid var(--line);}
+  .final-table th{background:#F2F6FA; color:var(--navy); font-weight:700; font-size:12px;}
+  .final-table tr:last-child td{border-bottom:none;}
+
+  footer{text-align:center; font-size:11.5px; color:var(--ink-soft); margin-top:40px; padding-bottom:10px;}
+
+  @media (max-width:600px){
+    .entry-banner{padding:26px 22px 54px;}
+    .entry-form{padding:8px 22px 26px;}
+    .field-row{flex-direction:column; gap:0;}
+    .app-header{padding:14px 16px;}
+    .app-header h1{font-size:13.5px;}
+    .app-header .sub{display:none;}
+    .container{padding:20px 14px 60px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="app-header">
+  <div class="emblem">AKM</div>
+  <div class="titles">
+    <div class="eyebrow">Simulasi Asesmen &middot; Fase D</div>
+    <h1>SIMULASI AKM LINTAS MATA PELAJARAN KELAS 7–9 SMP KABUPATEN GARUT</h1>
+    <div class="sub">Tahun Pelajaran 2026/2027 &middot; Model Tes Kompetensi Akademik (TKA)</div>
+  </div>
+  <div class="spacer"></div>
+  <div id="headerChip" class="student-chip hidden">
+    <span>👤</span><b id="chipName">-</b><span id="chipMeta" style="color:#AFC7DD;">-</span>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- ================= ENTRY SCREEN ================= -->
+  <div id="screen-entry">
+    <div class="entry-wrap">
+      <div class="entry-banner">
+        <span class="tag">Portal Simulasi Resmi Sekolah</span>
+        <h1>Selamat Datang di Simulasi AKM Lintas Mata Pelajaran</h1>
+        <p>Isi data diri untuk memulai atau melanjutkan sesi latihan. Progres pengerjaanmu akan tersimpan otomatis sehingga bisa dilanjutkan kapan saja.</p>
+      </div>
+      <div class="entry-form">
+        <div class="field-row">
+          <div class="field">
+            <label>Nama Lengkap</label>
+            <input type="text" id="inNama" placeholder="Contoh: Ahmad Fauzan">
+          </div>
+          <div class="field">
+            <label>Kelas</label>
+            <select id="inKelas">
+              <option value="">Pilih kelas</option>
+              <option value="VII">Kelas VII</option>
+              <option value="VIII">Kelas VIII</option>
+              <option value="IX">Kelas IX</option>
+            </select>
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>Nomor Absen</label>
+            <input type="text" id="inAbsen" placeholder="Contoh: 12" inputmode="numeric">
+          </div>
+          <div class="field">
+            <label>Asal Sekolah</label>
+            <input type="text" id="inSekolah" placeholder="Contoh: SMPN 3 Tarogong Kidul">
+          </div>
+        </div>
+        <div class="hint-err" id="entryErr"></div>
+        <button class="btn btn-primary" onclick="startSession()">Mulai / Lanjutkan Simulasi →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= INFO SCREEN ================= -->
+  <div id="screen-info" class="hidden">
+    <div class="topbar-actions">
+      <div class="breadcrumb"><b>Beranda</b> / Info &amp; Dasar Hukum</div>
+      <button class="btn btn-outline" onclick="showScreen('hub')">← Kembali ke Dashboard</button>
+    </div>
+    <div class="info-card">
+      <h2>Tentang Simulasi Ini</h2>
+      <p>Simulasi ini dirancang untuk mengukur kemampuan literasi, numerasi, dan bernalar tingkat tinggi (HOTS) peserta didik secara terintegrasi lintas mata pelajaran, mengikuti pendekatan Asesmen Kompetensi Minimum (AKM) / Tes Kompetensi Akademik (TKA), sesuai Capaian Pembelajaran Fase D pada masing-masing mata pelajaran.</p>
+    </div>
+    <div class="info-card">
+      <h2>Dasar / Rujukan Regulasi</h2>
+      <ul>
+        <li>Kurikulum Merdeka sesuai <b>Permendikdasmen Nomor 13 Tahun 2025</b>.</li>
+        <li>Capaian Pembelajaran (CP) mengacu pada <b>Keputusan Kepala BSKAP Nomor 046/H/KR/2025</b> tentang Capaian Pembelajaran pada PAUD, Jenjang Pendidikan Dasar, dan Jenjang Pendidikan Menengah, sebagaimana telah diubah dengan <b>Keputusan Kepala Badan Kebijakan Pendidikan Dasar dan Menengah Nomor 020 Tahun 2026</b>.</li>
+        <li><b>Fase D</b> diperuntukkan bagi jenjang SMP/MTs Kelas VII–IX.</li>
+      </ul>
+      <div class="note">⚠️ Catatan: Regulasi Capaian Pembelajaran dapat direvisi dari waktu ke waktu. Selalu periksa pembaruan terbaru dari Kemendikdasmen/BSKAP sebelum menjadikan dokumen ini sebagai rujukan resmi.</div>
+    </div>
+    <div class="info-card">
+      <h2>Cakupan Mata Pelajaran</h2>
+      <p>Simulasi terdiri atas 11 mata pelajaran/aspek, masing-masing 7 soal (total 77 soal):</p>
+      <div class="badge-row" id="infoBadges"></div>
+    </div>
+    <div class="info-card">
+      <h2>Pengembang</h2>
+      <p>Disusun oleh <b>Ida Faridlah Sulaeman</b> sebagai media latihan bagi peserta didik SMP/MTs di Kabupaten Garut dalam menghadapi asesmen berbasis kompetensi.</p>
+    </div>
+  </div>
+
+  <!-- ================= HUB SCREEN ================= -->
+  <div id="screen-hub" class="hidden">
+    <div class="topbar-actions">
+      <div class="breadcrumb">Dashboard Simulasi</div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-outline" onclick="showScreen('info')">ℹ️ Info &amp; Dasar Hukum</button>
+        <button class="btn btn-outline" onclick="switchStudent()">🔁 Ganti Peserta</button>
+      </div>
+    </div>
+
+    <div class="overall-progress">
+      <div class="ring" id="overallRing" style="--pct:0;"><div class="ring-inner" id="overallPct">0%</div></div>
+      <div class="txt">
+        <h3>Progres Keseluruhan</h3>
+        <p id="overallText">0 dari 11 mata pelajaran selesai dikerjakan.</p>
+      </div>
+      <div class="spacer"></div>
+    </div>
+
+    <div class="grid-cards" id="hubGrid"></div>
+
+    <div class="final-cta" id="finalCta">
+      <div>
+        <h3>📊 Rekapitulasi Akhir</h3>
+        <p>Lihat ringkasan capaianmu di seluruh mata pelajaran yang sudah dikerjakan.</p>
+      </div>
+      <button class="btn btn-gold" onclick="showScreen('final')">Lihat Rekapitulasi →</button>
+    </div>
+  </div>
+
+  <!-- ================= QUIZ SCREEN ================= -->
+  <div id="screen-quiz" class="hidden">
+    <div class="quiz-head">
+      <div class="row1">
+        <div class="subj-title"><span id="quizIcon">📘</span> <span id="quizSubjName">Mata Pelajaran</span></div>
+        <div class="timer-chip">⏱ <span id="quizTimer">00:00</span></div>
+      </div>
+      <div class="progress-bar"><div id="quizProgressBar" style="width:0%"></div></div>
+      <div class="progress-label"><span id="quizProgressLabel">Soal 1 dari 7</span></div>
+    </div>
+
+    <div class="question-card">
+      <div id="quizStim" class="stim-box hidden"></div>
+      <div class="q-text" id="quizQText">Pertanyaan...</div>
+      <div class="options" id="quizOptions"></div>
+      <div class="quiz-nav">
+        <button class="btn btn-outline" onclick="showScreen('hub')">Simpan &amp; Kembali ke Dashboard</button>
+        <button class="btn btn-primary" style="width:auto;" id="quizNextBtn" onclick="nextQuestion()" disabled>Lanjut →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= RESULT SCREEN (per mapel) ================= -->
+  <div id="screen-result" class="hidden">
+    <div class="result-hero">
+      <div class="score-big" id="resultScoreBig">0/7</div>
+      <div class="score-sub" id="resultSubjName">Mata Pelajaran</div>
+      <div class="kategori" id="resultKategori">Kategori</div>
+    </div>
+    <h3 style="font-size:14px; color:var(--navy); margin-bottom:12px;">Pembahasan Singkat</h3>
+    <div id="resultReview"></div>
+    <div style="display:flex; gap:10px; margin-top:18px;">
+      <button class="btn btn-outline" style="flex:1;" onclick="showScreen('hub')">← Kembali ke Dashboard</button>
+    </div>
+  </div>
+
+  <!-- ================= FINAL SUMMARY SCREEN ================= -->
+  <div id="screen-final" class="hidden">
+    <div class="topbar-actions">
+      <div class="breadcrumb">Rekapitulasi Akhir</div>
+      <button class="btn btn-outline" onclick="showScreen('hub')">← Kembali ke Dashboard</button>
+    </div>
+    <div class="result-hero">
+      <div class="score-big" id="finalScoreBig">0/77</div>
+      <div class="score-sub" id="finalSubText">Total skor sementara</div>
+      <div class="kategori" id="finalKategori">Kategori</div>
+    </div>
+    <table class="final-table">
+      <thead><tr><th>Mata Pelajaran</th><th>Status</th><th>Skor</th></tr></thead>
+      <tbody id="finalTableBody"></tbody>
+    </table>
+  </div>
+
+</div>
+
+<footer>Simulasi AKM Lintas Mata Pelajaran &middot; Dikembangkan oleh Ida Faridlah Sulaeman &middot; Kabupaten Garut, Tahun Pelajaran 2026/2027</footer>
+
+<script>
+/* ============================================================
+   DATA SOAL — 11 mapel x 7 soal HOTS berbasis AKM/Fase D
+   ============================================================ */
+const SUBJECTS = [
+{key:'bindo', name:'Bahasa Indonesia', icon:'📖', questions:[
+  {stim:`Kutipan berita: "Pemerintah Kabupaten Garut menargetkan penanaman 10.000 pohon di kawasan resapan air pada tahun 2026 untuk mencegah banjir bandang seperti yang pernah terjadi sebelumnya."`,
+   q:'Apa tujuan utama program yang disampaikan dalam kutipan berita tersebut?',
+   opts:['Meningkatkan hasil pertanian warga','Mencegah bencana banjir melalui pelestarian lingkungan','Menambah lapangan kerja baru','Memperindah kawasan wisata'], ans:1},
+  {q:`Kalimat "Namanya sudah harum di kalangan pecinta seni tradisional Garut" — kata bercetak miring bermakna...`,
+   opts:['berbau wangi','terkenal dan dihormati','bersih dan rapi','baru dikenal'], ans:1},
+  {q:'Perhatikan langkah acak membuat dodol berikut: (1) Aduk adonan gula merah, tepung ketan, dan santan hingga kalis. (2) Siapkan bahan: tepung ketan, gula merah, dan santan. (3) Cetak dan potong dodol setelah dingin. (4) Angkat adonan yang sudah kalis dan tuang ke loyang. Urutan langkah yang tepat adalah...',
+   opts:['(2)-(1)-(4)-(3)','(1)-(2)-(3)-(4)','(2)-(4)-(1)-(3)','(3)-(2)-(1)-(4)'], ans:0},
+  {stim:'Kutipan cerpen: "Rina menatap sepatunya yang sudah robek di ujung. Namun, ia tetap melangkah ke sekolah yang jaraknya delapan kilometer, sambil membayangkan nilai ujian yang ingin ia raih."',
+   q:'Amanat yang paling sesuai dengan kutipan cerpen tersebut adalah...',
+   opts:['Kemiskinan menghalangi cita-cita','Semangat belajar tidak boleh surut meski dalam keterbatasan','Sekolah sebaiknya dekat rumah','Sepatu baru penting untuk belajar'], ans:1},
+  {stim:'Iklan layanan masyarakat: "Buang sampah pada tempatnya, selamatkan Garut dari banjir!"',
+   q:'Kalimat pada iklan tersebut termasuk kalimat persuasif karena...',
+   opts:['berisi fakta ilmiah semata','mengajak pembaca melakukan tindakan tertentu','menceritakan kisah nyata','berupa data statistik'], ans:1},
+  {q:'Penulisan bagian pembuka surat dinas yang tepat sesuai kaidah kebahasaan adalah...',
+   opts:['Dengan hormat,','Dengan Hormat,','dengan hormat,','DENGAN HORMAT,'], ans:0},
+  {stim:'Pantun: "Jalan-jalan ke Kota Garut, / Jangan lupa membeli dodol. / Jika ingin hidup makmur, / Rajin belajar jangan bermalas-malasan."',
+   q:'Pesan yang terkandung dalam pantun tersebut adalah...',
+   opts:['Ajakan berwisata ke Garut','Ajakan untuk rajin belajar agar hidup lebih baik','Cara membuat dodol','Pentingnya membeli oleh-oleh'], ans:1},
+]},
+{key:'pancasila', name:'Pendidikan Pancasila', icon:'🇮🇩', questions:[
+  {stim:'Dalam pemilihan ketua OSIS, seluruh calon diberi kesempatan menyampaikan visi-misi, kemudian seluruh siswa berdiskusi dan mengambil keputusan bersama melalui musyawarah.',
+   q:'Proses tersebut mencerminkan pengamalan Pancasila sila ke-...',
+   opts:['Kedua','Ketiga','Keempat','Kelima'], ans:2},
+  {stim:'Seorang warga menolak membayar pajak, namun tetap menuntut jalan di kampungnya diperbaiki oleh pemerintah.',
+   q:'Sikap warga tersebut bertentangan dengan prinsip...',
+   opts:['Kebebasan berpendapat','Keseimbangan hak dan kewajiban warga negara','Demokrasi Pancasila','Kedaulatan rakyat'], ans:1},
+  {stim:'Di sebuah sekolah di Garut, terdapat siswa dari suku Sunda, Jawa, dan Batak yang merayakan hari besar keagamaan masing-masing.',
+   q:'Sikap yang mencerminkan semangat Bhinneka Tunggal Ika adalah...',
+   opts:['Hanya merayakan tradisi mayoritas','Saling menghormati dan tetap bersatu meski berbeda','Memisahkan diri sesuai suku masing-masing','Menganggap budaya sendiri paling benar'], ans:1},
+  {q:'Indonesia terdiri atas ribuan pulau yang dipisahkan oleh laut. Konsep yang memandang wilayah laut, darat, dan udara Indonesia sebagai satu kesatuan utuh disebut...',
+   opts:['Otonomi daerah','Wawasan Nusantara','Desentralisasi','Federasi'], ans:1},
+  {stim:'Seorang siswa menyampaikan kritik terhadap kebijakan sekolah melalui kotak saran secara tertulis dan santun.',
+   q:'Cara tersebut merupakan contoh penyampaian pendapat yang sesuai aturan karena...',
+   opts:['dilakukan secara anonim tanpa data','disampaikan secara tertulis, santun, dan bertanggung jawab','dilakukan di media sosial','disampaikan tanpa memikirkan dampaknya'], ans:1},
+  {stim:'Andi melanggar tata tertib sekolah dengan datang terlambat berkali-kali sehingga ditegur guru BK.',
+   q:'Konsekuensi yang diterima Andi menunjukkan bahwa norma berfungsi untuk...',
+   opts:['membatasi kebebasan siswa','mengatur perilaku agar tercipta ketertiban','menghukum siswa yang nakal saja','memberi keuntungan bagi guru'], ans:1},
+  {stim:'Nilai gotong royong yang menjadi salah satu gagasan dasar Pancasila masih relevan diterapkan di sekolah saat ini.',
+   q:'Contoh penerapan nilai tersebut di lingkungan sekolah adalah...',
+   opts:['Bekerja sendiri agar hasil maksimal','Kerja bakti membersihkan lingkungan sekolah bersama-sama','Bersaing mendapat nilai tertinggi','Mengerjakan ujian dengan bantuan teman'], ans:1},
+]},
+{key:'matematika', name:'Matematika', icon:'📐', questions:[
+  {stim:'Sebuah kios menjual dodol Garut. Minggu pertama terjual 20 bungkus, minggu kedua 26 bungkus, minggu ketiga 32 bungkus, mengikuti pola tetap.',
+   q:'Jika pola berlanjut, banyak dodol yang terjual pada minggu kelima adalah...',
+   opts:['38 bungkus','44 bungkus','40 bungkus','42 bungkus'], ans:1},
+  {q:'Pada peta berskala 1:250.000, jarak dua kota tergambar 8 cm. Jarak sebenarnya kedua kota tersebut adalah...',
+   opts:['15 km','20 km','25 km','30 km'], ans:1},
+  {stim:'Nilai 5 siswa: 70, 75, 80, 85, 90 (rata-rata = 80).',
+   q:'Jika seorang siswa baru dengan nilai 60 bergabung, rata-rata kelompok tersebut akan...',
+   opts:['naik menjadi di atas 80','turun menjadi sekitar 76,7','tetap 80','tidak dapat ditentukan'], ans:1},
+  {q:'Sebuah lahan sawah berbentuk persegi panjang berukuran panjang 40 m dan lebar 25 m akan dipagari kawat pada seluruh kelilingnya. Panjang kawat minimal yang dibutuhkan adalah...',
+   opts:['100 m','120 m','130 m','1000 m'], ans:2},
+  {q:'Dalam sebuah kotak terdapat 4 bola merah dan 6 bola putih. Jika diambil satu bola secara acak, peluang terambilnya bola merah adalah...',
+   opts:['1/4','2/5','3/5','1/2'], ans:1},
+  {q:'Harga 3 buku dan 2 pensil adalah Rp21.000, sedangkan harga 1 buku dan 2 pensil adalah Rp11.000. Harga satu buku adalah...',
+   opts:['Rp4.000','Rp5.000','Rp6.000','Rp7.000'], ans:1},
+  {q:'Suhu di puncak Gunung Papandayan pada malam hari mencapai -2°C, kemudian naik 9°C pada siang hari. Suhu pada siang hari tersebut adalah...',
+   opts:['5°C','7°C','9°C','11°C'], ans:1},
+]},
+{key:'ipa', name:'Ilmu Pengetahuan Alam', icon:'🔬', questions:[
+  {q:'Es batu yang dibiarkan di suhu ruang lama-kelamaan mencair menjadi air. Peristiwa tersebut merupakan contoh perubahan...',
+   opts:['kimia karena menghasilkan zat baru','fisika karena hanya berubah wujud','biologi','nuklir'], ans:1},
+  {q:'Jika populasi ular di suatu ekosistem sawah berkurang drastis akibat perburuan, maka yang paling mungkin terjadi adalah...',
+   opts:['populasi padi meningkat pesat','populasi tikus meningkat dan merusak tanaman padi','populasi elang menurun tanpa alasan','tidak terjadi perubahan apa pun'], ans:1},
+  {q:'Panel surya di atap rumah mengubah energi matahari menjadi energi listrik. Pemanfaatan energi ini tergolong ramah lingkungan karena...',
+   opts:['menghasilkan limbah plastik','merupakan sumber energi terbarukan yang tidak menghasilkan emisi saat digunakan','membutuhkan bahan bakar fosil','hanya bisa digunakan pada malam hari'], ans:1},
+  {q:'Saat berolahraga, denyut nadi dan frekuensi napas seseorang meningkat. Hal ini terjadi karena tubuh membutuhkan...',
+   opts:['lebih banyak oksigen untuk menghasilkan energi','lebih sedikit oksigen','lebih banyak karbon dioksida untuk disimpan','air lebih banyak daripada oksigen'], ans:0},
+  {q:'Wilayah Indonesia bagian barat dan timur memiliki perbedaan waktu. Fenomena ini terjadi akibat...',
+   opts:['revolusi bumi mengelilingi matahari','rotasi bumi pada porosnya','gerak semu matahari','gaya gravitasi bulan'], ans:1},
+  {stim:'Seorang pedagang menambahkan boraks pada bakso agar teksturnya lebih kenyal dan tahan lama.',
+   q:'Tindakan ini berbahaya bagi konsumen karena...',
+   opts:['boraks adalah pewarna alami','boraks merupakan bahan berbahaya yang dapat merusak kesehatan tubuh','boraks membuat rasa menjadi manis','boraks aman digunakan dalam jumlah berapa pun'], ans:1},
+  {q:'Program penghijauan sekolah dengan menanam pohon bermanfaat mengurangi pemanasan global karena pohon...',
+   opts:['menghasilkan karbon dioksida','menyerap karbon dioksida dan menghasilkan oksigen melalui fotosintesis','menyimpan air hujan saja','tidak berpengaruh pada kualitas udara'], ans:1},
+]},
+{key:'ips', name:'Ilmu Pengetahuan Sosial', icon:'🗺️', questions:[
+  {q:'Sebuah aplikasi digital menampilkan lokasi titik rawan longsor di Kabupaten Garut menggunakan lapisan data ketinggian, curah hujan, dan jenis tanah. Teknologi yang digunakan adalah...',
+   opts:['Globe','Sistem Informasi Geografis (SIG)','Citra satelit tunggal','Kompas digital'], ans:1},
+  {q:'Kabupaten Garut memiliki banyak wilayah pegunungan dengan kemiringan lereng curam. Kondisi ini menyebabkan wilayah tersebut rawan terhadap bencana...',
+   opts:['gempa vulkanik saja','tanah longsor','gelombang pasang','kekeringan permanen'], ans:1},
+  {stim:'Warga dari berbagai kampung bergotong royong membersihkan sungai setelah banjir.',
+   q:'Bentuk interaksi sosial yang tampak pada peristiwa tersebut adalah...',
+   opts:['persaingan','kerja sama (asosiatif)','pertentangan (disosiatif)','akomodasi konflik'], ans:1},
+  {stim:'Sebuah keluarga berpenghasilan terbatas harus memenuhi kebutuhan pangan, pendidikan anak, dan cicilan rumah sekaligus.',
+   q:'Tindakan paling tepat yang dapat dilakukan keluarga tersebut adalah...',
+   opts:['memenuhi semua keinginan sekaligus','menyusun skala prioritas berdasarkan kebutuhan yang paling mendesak','berhutang untuk semua kebutuhan','mengabaikan kebutuhan pendidikan'], ans:1},
+  {stim:'Seorang petani di Garut menjual hasil panennya ke tengkulak, kemudian tengkulak menjualnya ke pasar induk untuk sampai ke konsumen.',
+   q:'Petani dalam kegiatan ekonomi tersebut berperan sebagai...',
+   opts:['konsumen','produsen','distributor','pemerintah'], ans:1},
+  {q:'Peninggalan berupa candi dan prasasti di Indonesia menunjukkan bahwa masuknya pengaruh Hindu-Buddha memberi dampak besar terutama dalam bidang...',
+   opts:['teknologi digital','sistem pemerintahan dan kepercayaan','sistem pendidikan modern','perdagangan internasional saat ini'], ans:1},
+  {q:'Berkembangnya kerajaan-kerajaan Islam di Nusantara banyak dipengaruhi oleh jalur...',
+   opts:['perang antarsuku','perdagangan dan pelayaran','penjajahan Eropa','migrasi paksa'], ans:1},
+]},
+{key:'inggris', name:'Bahasa Inggris', icon:'🔤', questions:[
+  {stim:'"Garut Regency is famous for its dodol, a traditional sweet made from glutinous rice, coconut milk, and palm sugar. Every year, thousands of tourists visit Garut to buy this snack as a souvenir."',
+   q:'What is the text mainly about?',
+   opts:['The history of Garut Regency','A famous traditional snack from Garut','How to travel to Garut','The population of Garut'], ans:1},
+  {q:'The weather was extremely hot, so we decided to have a picnic near a waterfall to feel more ___.',
+   opts:['tired','refreshed','bored','worried'], ans:1},
+  {q:'Choose the correct sentence: When the teacher arrived, the students ___ their homework already.',
+   opts:['finish','finished','had finished','finishing'], ans:2},
+  {stim:'Announcement: "Attention students! The school library will be closed for renovation from August 3rd to August 10th. Please return your borrowed books before August 2nd."',
+   q:'What should students do based on the announcement?',
+   opts:['Borrow more books before August 3rd','Return their books before August 2nd','Visit the library on August 5th','Ignore the announcement'], ans:1},
+  {q:`A: "I'm really nervous about my speech competition tomorrow." B: ___`,
+   opts:['Congratulations!',"Don't worry, you've practiced hard. You'll do great!","I'm sorry to hear that you failed.","That's not my problem."], ans:1},
+  {q:'Rani is very ___ ; she always helps her friends without expecting anything in return.',
+   opts:['lazy','generous','selfish','careless'], ans:1},
+  {stim:'"Dimas rarely studies for long hours, but he always tries to understand the concept deeply before moving to the next topic. As a result, he consistently gets good grades."',
+   q:"What can be concluded about Dimas's study habit?",
+   opts:['He memorizes everything without understanding','He focuses on understanding concepts rather than studying for long hours','He never studies at all',"He copies his friends' answers"], ans:1},
+]},
+{key:'pjok', name:'PJOK', icon:'⚽', questions:[
+  {stim:'Dalam permainan sepak bola, seorang pemain memilih melakukan operan pendek kepada rekan yang tidak dijaga daripada menendang bola jauh ke depan.',
+   q:'Strategi ini bertujuan untuk...',
+   opts:['membuang waktu','menjaga penguasaan bola dan membangun serangan yang terkontrol','melanggar peraturan','mempercepat pertandingan berakhir'], ans:1},
+  {q:'Saat menerima servis yang keras dalam bola voli, teknik yang paling tepat digunakan pemain adalah...',
+   opts:['smash','passing bawah','blocking','servis atas'], ans:1},
+  {q:'Seorang pelari jarak pendek (sprint) sebaiknya mengatur posisi tubuh condong ke depan pada saat start untuk...',
+   opts:['menghemat tenaga di akhir lomba','mempercepat akselerasi awal','memperlambat kecepatan','menjaga keseimbangan saat finis'], ans:1},
+  {q:'Latihan sit-up secara rutin bermanfaat untuk meningkatkan...',
+   opts:['kekuatan otot perut','kelenturan pergelangan tangan','kecepatan lari','daya tahan jantung semata'], ans:0},
+  {q:'Dalam pencak silat, gerakan mengelak digunakan untuk...',
+   opts:['menyerang lawan secara langsung','menghindari serangan lawan tanpa kontak fisik','mengunci pergerakan lawan','mengakhiri pertandingan'], ans:1},
+  {q:'Sebelum melakukan gerakan guling depan (forward roll) dalam senam lantai, hal yang paling penting dilakukan adalah...',
+   opts:['langsung melakukan gerakan tanpa persiapan','melakukan pemanasan dan memastikan matras dalam kondisi aman','memakai sepatu berhak tinggi','melakukan gerakan di lantai keras tanpa alas'], ans:1},
+  {q:'Kesalahan yang dapat mengurangi jarak lompatan pada lompat jauh adalah...',
+   opts:['mendarat dengan kedua kaki dan mencondongkan badan ke depan','menumpu tepat di papan tumpuan dengan kecepatan penuh','mendarat lebih awal dengan menekuk lutut ke belakang','mengayunkan lengan untuk menambah momentum'], ans:2},
+]},
+{key:'seni', name:'Seni Budaya / Prakarya', icon:'🎨', questions:[
+  {q:'Motif ragam hias pada ukiran kayu tradisional biasanya terinspirasi dari...',
+   opts:['bentuk geometris modern saja','flora, fauna, dan alam sekitar','simbol digital','tulisan asing'], ans:1},
+  {q:'Pada teknik batik tulis, fungsi malam (lilin) yang dioleskan menggunakan canting adalah untuk...',
+   opts:['mewarnai kain secara langsung','menahan/merintangi warna agar tidak menyerap ke bagian tertentu kain','mengeringkan kain lebih cepat','membersihkan kain dari kotoran'], ans:1},
+  {q:'Teknik pernapasan yang paling dianjurkan saat bernyanyi dalam paduan suara agar suara stabil dan tahan lama adalah pernapasan...',
+   opts:['dada','diafragma','perut yang tertahan','cepat dan pendek'], ans:1},
+  {q:'Iringan musik, properti, dan pola lantai dalam sebuah tarian tradisional berfungsi untuk...',
+   opts:['mempersulit penari','memperkuat makna dan keindahan gerak tari','menggantikan gerakan penari','tidak berpengaruh pada pertunjukan'], ans:1},
+  {q:'Unsur naskah drama yang menampilkan pertentangan antartokoh sehingga cerita menjadi menarik disebut...',
+   opts:['latar','konflik','tokoh','tema'], ans:1},
+  {q:'Sebuah poster yang menyusun teks dan gambar secara seimbang antara sisi kiri dan kanan menerapkan prinsip desain...',
+   opts:['proporsi','keseimbangan (balance)','ritme','kontras'], ans:1},
+  {q:'Perbedaan utama antara karya seni rupa tradisional dan kontemporer terletak pada...',
+   opts:['tradisional selalu berwarna cerah, kontemporer selalu gelap','tradisional terikat pada pakem/aturan turun-temurun, kontemporer lebih bebas mengeksplorasi ide baru','tradisional hanya dibuat oleh mesin','kontemporer tidak memiliki makna'], ans:1},
+]},
+{key:'informatika', name:'Informatika', icon:'💻', questions:[
+  {q:'Saat mengetik dokumen menggunakan aplikasi pengolah kata, perangkat yang berfungsi menerima input dari pengguna adalah...',
+   opts:['monitor','keyboard','speaker','printer'], ans:1},
+  {stim:'Seorang siswa menemukan informasi kesehatan di media sosial tanpa sumber jelas dan ingin langsung membagikannya.',
+   q:'Tindakan yang seharusnya dilakukan siswa sebelum membagikan informasi tersebut adalah...',
+   opts:['langsung membagikan karena terlihat menarik','memverifikasi kebenaran informasi dari sumber tepercaya terlebih dahulu','mengubah sedikit informasinya','menghapus sumber aslinya'], ans:1},
+  {stim:'Sebuah foto yang diunggah ke media sosial dan sudah dihapus ternyata masih bisa ditemukan orang lain karena sudah pernah disebarkan.',
+   q:'Hal ini menunjukkan pentingnya...',
+   opts:['mengunggah sebanyak mungkin konten','berpikir matang sebelum mengunggah karena jejak digital sulit dihapus sepenuhnya','menggunakan banyak akun palsu','mengabaikan privasi'], ans:1},
+  {q:'Urutan langkah logis membuat mi instan: (1) tuang bumbu, (2) rebus air, (3) masukkan mi ke air mendidih, (4) sajikan. Susunan yang benar adalah...',
+   opts:['(1)-(2)-(3)-(4)','(2)-(3)-(1)-(4)','(3)-(2)-(1)-(4)','(4)-(3)-(2)-(1)'], ans:1},
+  {q:'Untuk menjumlahkan seluruh nilai siswa pada rentang sel B2 sampai B20 di aplikasi lembar kerja (spreadsheet), rumus yang tepat adalah...',
+   opts:['=AVERAGE(B2:B20)','=SUM(B2:B20)','=COUNT(B2:B20)','=MAX(B2:B20)'], ans:1},
+  {stim:'Sebuah pesan berisi tautan mencurigakan mengklaim penerima memenangkan hadiah dan diminta mengisi data pribadi termasuk kata sandi.',
+   q:'Tindakan yang tepat adalah...',
+   opts:['mengklik tautan dan mengisi data agar mendapat hadiah','tidak mengklik tautan dan melaporkan/menghapus pesan tersebut','membagikan tautan ke teman-teman','membalas pesan dengan data pribadi lengkap'], ans:1},
+  {q:'Menggunakan bahasa yang sopan dan menghargai pendapat orang lain saat berdiskusi di forum daring merupakan penerapan...',
+   opts:['plagiarisme digital','etika digital','pembajakan data','spamming'], ans:1},
+]},
+{key:'bkbp', name:'BK / BP', icon:'🧭', questions:[
+  {stim:'Fajar menyadari bahwa ia lebih mudah memahami pelajaran melalui gambar dan diagram dibandingkan hanya membaca teks panjang.',
+   q:'Kesadaran Fajar tersebut menunjukkan pemahaman tentang...',
+   opts:['gaya belajarnya sendiri','kelemahan orang lain','jadwal pelajaran','nilai ujian'], ans:0},
+  {stim:'Dua siswa berselisih paham dalam kelompok kerja tugas. Salah satu siswa mengajak berdiskusi untuk mencari solusi bersama daripada saling menyalahkan.',
+   q:'Sikap tersebut mencerminkan keterampilan sosial berupa...',
+   opts:['menghindari masalah','menyelesaikan konflik secara damai dan konstruktif','melaporkan ke pihak luar tanpa diskusi','memutus hubungan pertemanan'], ans:1},
+  {stim:'Seorang siswa membuat jadwal belajar harian dan mematuhi target belajarnya meski ada ajakan bermain game.',
+   q:'Perilaku tersebut menunjukkan kemampuan...',
+   opts:['mengabaikan teman','manajemen waktu dan pengendalian diri yang baik','bermain berlebihan','kurang percaya diri'], ans:1},
+  {stim:'Seorang siswa yang senang membongkar-pasang alat elektronik mulai mempertimbangkan mendalami bidang teknik saat SMK nanti.',
+   q:'Langkah paling tepat yang dapat dilakukan siswa untuk mengembangkan minatnya adalah...',
+   opts:['mengabaikan minat tersebut','mencari informasi dan mencoba kegiatan terkait bidang teknik lebih lanjut','menunggu tanpa usaha','memilih bidang lain secara acak'], ans:1},
+  {stim:'Saat mendapat nilai ujian rendah, Dinda merasa kecewa namun memilih mengevaluasi kesalahannya dan belajar lebih giat, bukan menyalahkan orang lain.',
+   q:'Sikap Dinda menunjukkan kemampuan...',
+   opts:['menyalahkan keadaan','mengelola emosi dan bangkit dari kegagalan','menyerah','menghindari evaluasi diri'], ans:1},
+  {stim:'Melihat teman sekelas dijauhi karena berasal dari daerah lain, beberapa siswa mengajaknya bergabung dalam kelompok belajar.',
+   q:'Tindakan tersebut mencerminkan nilai...',
+   opts:['diskriminasi','empati dan penerimaan terhadap keberagaman','persaingan tidak sehat','sikap acuh tak acuh'], ans:1},
+  {stim:'Rian kesulitan memahami materi matematika. Ia memilih bertanya kepada guru dan mengikuti kelompok belajar tambahan daripada diam saja.',
+   q:'Strategi yang dilakukan Rian merupakan contoh...',
+   opts:['sikap pasrah','strategi mengatasi kesulitan belajar secara proaktif','menghindari masalah','mencontek jawaban teman'], ans:1},
+]},
+{key:'pkrs', name:'PKRS (Kesehatan Reproduksi Sekolah)', icon:'💗', questions:[
+  {stim:'Memasuki usia remaja, tubuh mengalami berbagai perubahan fisik dan emosional yang disebut masa pubertas.',
+   q:'Sikap paling tepat dalam menghadapi perubahan masa pubertas adalah...',
+   opts:['merasa malu dan menutup diri dari orang tua','memahami perubahan tersebut sebagai hal alami dan mencari informasi dari sumber tepercaya seperti orang tua/guru','mengabaikan perubahan yang terjadi','membandingkan diri secara berlebihan dengan teman'], ans:1},
+  {stim:'Saat menstruasi, seorang siswi disarankan mengganti pembalut secara rutin setiap kurang lebih 4 jam.',
+   q:'Anjuran tersebut penting dilakukan untuk...',
+   opts:['menghemat pembalut','menjaga kebersihan dan mencegah infeksi/iritasi','mempercepat siklus menstruasi','tidak ada manfaat kesehatan tertentu'], ans:1},
+  {stim:'Mimpi basah merupakan salah satu tanda kematangan organ reproduksi pada remaja laki-laki.',
+   q:'Sikap yang tepat ketika mengalami hal tersebut adalah...',
+   opts:['merasa bersalah dan menyembunyikannya','memahaminya sebagai proses biologis yang wajar serta menjaga kebersihan diri','menceritakannya ke semua teman','menganggapnya sebagai penyakit'], ans:1},
+  {stim:'Sebuah hubungan pertemanan dikatakan sehat apabila kedua belah pihak saling menghormati batasan masing-masing.',
+   q:'Contoh perilaku yang mencerminkan relasi tidak sehat antarteman adalah...',
+   opts:['saling mendukung dalam belajar','memaksakan kehendak dan tidak menghargai penolakan teman','saling menghargai pendapat','bekerja sama menyelesaikan tugas'], ans:1},
+  {stim:"Seorang siswa laki-laki menyukai kegiatan memasak, namun diejek teman-temannya karena dianggap 'bukan pekerjaan laki-laki'.",
+   q:'Sikap yang seharusnya ditunjukkan teman-temannya adalah...',
+   opts:['terus mengejek agar berhenti memasak','menghargai minat setiap individu tanpa membatasi berdasarkan stereotip gender','mengucilkannya dari pergaulan','memaksanya mengikuti kegiatan lain'], ans:1},
+  {stim:'Menjelang ujian, Bela merasa cemas berlebihan. Ia kemudian mengatur napas, beristirahat cukup, dan berbicara dengan orang tua tentang perasaannya.',
+   q:'Cara yang dilakukan Bela merupakan contoh strategi...',
+   opts:['menghindari masalah','mengelola stres secara positif','memendam emosi','melampiaskan emosi kepada orang lain'], ans:1},
+  {stim:'Setiap anak memiliki hak atas tubuhnya sendiri, termasuk hak untuk menolak sentuhan yang membuatnya tidak nyaman dari siapa pun.',
+   q:'Jika seseorang mengalami situasi yang membuatnya tidak nyaman secara fisik, tindakan yang tepat adalah...',
+   opts:['diam dan menyimpannya sendiri','menolak dengan tegas dan segera menceritakannya kepada orang dewasa yang dipercaya','membalas dengan kekerasan','mengikuti saja agar tidak menimbulkan masalah'], ans:1},
+]},
+];
+
+/* ============================================================
+   STATE & STORAGE
+   ============================================================ */
+let currentStudent = null;   // {nama, kelas, absen, sekolah, slug}
+let progressData = null;     // {subjects:{key:{status,score,answers,currentIndex}}}
+let activeSubjectKey = null;
+let quizAnswers = [];
+let quizIndex = 0;
+let timerInterval = null;
+let timerSeconds = 0;
+
+function slugify(nama, kelas, absen, sekolah){
+  const raw = (nama+'-'+kelas+'-'+absen+'-'+sekolah).toLowerCase();
+  return raw.replace(/[^a-z0-9]+/g,'-').replace(/(^-|-$)/g,'').slice(0,150);
+}
+
+function emptyProgress(){
+  const subjects = {};
+  SUBJECTS.forEach(s => { subjects[s.key] = {status:'belum', score:0, answers:[], currentIndex:0}; });
+  return {subjects};
+}
+
+async function loadProgress(slug){
+  try{
+    const res = await window.storage.get('akm-progress:'+slug, false);
+    if(res && res.value) return JSON.parse(res.value);
+  }catch(e){ /* key not found or error -> fresh start */ }
+  return emptyProgress();
+}
+
+async function saveProgress(){
+  if(!currentStudent) return;
+  try{
+    await window.storage.set('akm-progress:'+currentStudent.slug, JSON.stringify(progressData), false);
+  }catch(e){
+    console.error('Gagal menyimpan progres', e);
+  }
+}
+
+/* ============================================================
+   ENTRY / SESSION
+   ============================================================ */
+async function startSession(){
+  const nama = document.getElementById('inNama').value.trim();
+  const kelas = document.getElementById('inKelas').value;
+  const absen = document.getElementById('inAbsen').value.trim();
+  const sekolah = document.getElementById('inSekolah').value.trim();
+  const err = document.getElementById('entryErr');
+
+  if(!nama || !kelas || !absen || !sekolah){
+    err.textContent = 'Mohon lengkapi seluruh data terlebih dahulu.';
+    return;
+  }
+  err.textContent = '';
+
+  const slug = slugify(nama, kelas, absen, sekolah);
+  currentStudent = {nama, kelas, absen, sekolah, slug};
+  progressData = await loadProgress(slug);
+
+  document.getElementById('chipName').textContent = nama;
+  document.getElementById('chipMeta').textContent = ' · Kelas '+kelas+' · '+sekolah;
+  document.getElementById('headerChip').classList.remove('hidden');
+
+  buildInfoBadges();
+  renderHub();
+  showScreen('hub');
+}
+
+function switchStudent(){
+  currentStudent = null;
+  progressData = null;
+  document.getElementById('headerChip').classList.add('hidden');
+  document.getElementById('inNama').value='';
+  document.getElementById('inKelas').value='';
+  document.getElementById('inAbsen').value='';
+  document.getElementById('inSekolah').value='';
+  showScreen('entry');
+}
+
+function buildInfoBadges(){
+  const box = document.getElementById('infoBadges');
+  box.innerHTML = SUBJECTS.map(s => `<span class="badge">${s.icon} ${s.name}</span>`).join('');
+}
+
+/* ============================================================
+   SCREEN NAVIGATION
+   ============================================================ */
+function showScreen(name){
+  ['entry','info','hub','quiz','result','final'].forEach(s=>{
+    document.getElementById('screen-'+s).classList.add('hidden');
+  });
+  document.getElementById('screen-'+name).classList.remove('hidden');
+  if(name === 'hub') renderHub();
+  if(name === 'final') renderFinal();
+  if(name !== 'quiz' && timerInterval){ clearInterval(timerInterval); timerInterval = null; }
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+/* ============================================================
+   HUB RENDERING
+   ============================================================ */
+function renderHub(){
+  if(!progressData) return;
+  const grid = document.getElementById('hubGrid');
+  let doneCount = 0;
+  grid.innerHTML = SUBJECTS.map(s=>{
+    const st = progressData.subjects[s.key];
+    let pillClass = 'st-belum', pillText = 'Belum Dikerjakan', btnClass='mulai', btnText='Mulai →', btnAction=`openSubject('${s.key}')`;
+    if(st.status === 'proses'){ pillClass='st-proses'; pillText='Sedang Dikerjakan'; btnClass='lanjut'; btnText='Lanjutkan →'; }
+    if(st.status === 'selesai'){ pillClass='st-selesai'; pillText='Selesai · Skor '+st.score+'/7'; btnClass='lihat'; btnText='Lihat Hasil'; btnAction=`viewResult('${s.key}')`; doneCount++; }
+    return `
+      <div class="subject-card">
+        <div class="icon">${s.icon}</div>
+        <h4>${s.name}</h4>
+        <span class="status-pill ${pillClass}">${pillText}</span>
+        <div class="card-foot">
+          <span class="score-txt">${st.status==='selesai' ? '' : (s.questions.length+' soal')}</span>
+          <button class="card-btn ${btnClass}" onclick="${btnAction}">${btnText}</button>
+        </div>
+      </div>`;
+  }).join('');
+
+  const pct = Math.round((doneCount/SUBJECTS.length)*100);
+  document.getElementById('overallRing').style.setProperty('--pct', pct);
+  document.getElementById('overallPct').textContent = pct+'%';
+  document.getElementById('overallText').textContent = doneCount+' dari '+SUBJECTS.length+' mata pelajaran selesai dikerjakan.';
+  document.getElementById('finalCta').style.display = doneCount>0 ? 'flex' : 'none';
+}
+
+/* ============================================================
+   QUIZ FLOW
+   ============================================================ */
+function openSubject(key){
+  activeSubjectKey = key;
+  const subj = SUBJECTS.find(s=>s.key===key);
+  const st = progressData.subjects[key];
+  quizAnswers = st.answers && st.answers.length === subj.questions.length ? st.answers.slice() : new Array(subj.questions.length).fill(null);
+  quizIndex = st.currentIndex || 0;
+  if(quizIndex >= subj.questions.length) quizIndex = 0;
+
+  st.status = 'proses';
+  saveProgress();
+
+  document.getElementById('quizIcon').textContent = subj.icon;
+  document.getElementById('quizSubjName').textContent = subj.name;
+
+  timerSeconds = 0;
+  if(timerInterval) clearInterval(timerInterval);
+  timerInterval = setInterval(()=>{
+    timerSeconds++;
+    const m = String(Math.floor(timerSeconds/60)).padStart(2,'0');
+    const sec = String(timerSeconds%60).padStart(2,'0');
+    document.getElementById('quizTimer').textContent = m+':'+sec;
+  },1000);
+
+  renderQuestion();
+  showScreen('quiz');
+}
+
+function renderQuestion(){
+  const subj = SUBJECTS.find(s=>s.key===activeSubjectKey);
+  const q = subj.questions[quizIndex];
+  const total = subj.questions.length;
+
+  document.getElementById('quizProgressBar').style.width = Math.round(((quizIndex)/total)*100)+'%';
+  document.getElementById('quizProgressLabel').textContent = 'Soal '+(quizIndex+1)+' dari '+total;
+
+  const stimBox = document.getElementById('quizStim');
+  if(q.stim){ stimBox.textContent = q.stim; stimBox.classList.remove('hidden'); }
+  else { stimBox.classList.add('hidden'); }
+
+  document.getElementById('quizQText').textContent = q.q;
+
+  const optWrap = document.getElementById('quizOptions');
+  const letters = ['A','B','C','D'];
+  optWrap.innerHTML = q.opts.map((opt,i)=>{
+    const selected = quizAnswers[quizIndex] === i ? 'selected' : '';
+    return `<div class="option ${selected}" onclick="selectOption(${i})">
+        <span class="letter">${letters[i]}</span><span>${opt}</span>
+      </div>`;
+  }).join('');
+
+  const nextBtn = document.getElementById('quizNextBtn');
+  nextBtn.disabled = quizAnswers[quizIndex] === null;
+  nextBtn.textContent = (quizIndex === total-1) ? 'Selesai ✓' : 'Lanjut →';
+}
+
+function selectOption(i){
+  quizAnswers[quizIndex] = i;
+  progressData.subjects[activeSubjectKey].answers = quizAnswers;
+  progressData.subjects[activeSubjectKey].currentIndex = quizIndex;
+  saveProgress();
+  renderQuestion();
+}
+
+function nextQuestion(){
+  const subj = SUBJECTS.find(s=>s.key===activeSubjectKey);
+  if(quizIndex < subj.questions.length - 1){
+    quizIndex++;
+    progressData.subjects[activeSubjectKey].currentIndex = quizIndex;
+    saveProgress();
+    renderQuestion();
+  } else {
+    finishSubject();
+  }
+}
+
+function finishSubject(){
+  const subj = SUBJECTS.find(s=>s.key===activeSubjectKey);
+  let score = 0;
+  subj.questions.forEach((q,i)=>{ if(quizAnswers[i] === q.ans) score++; });
+
+  const st = progressData.subjects[activeSubjectKey];
+  st.status = 'selesai';
+  st.score = score;
+  st.answers = quizAnswers;
+  st.currentIndex = 0;
+  saveProgress();
+
+  if(timerInterval){ clearInterval(timerInterval); timerInterval = null; }
+  viewResult(activeSubjectKey);
+}
+
+/* ============================================================
+   RESULT SCREEN
+   ============================================================ */
+function kategoriFor(pct){
+  if(pct >= 90) return {label:'Mahir', color:'#2E8B57'};
+  if(pct >= 65) return {label:'Cakap', color:'#1B6CA8'};
+  if(pct >= 40) return {label:'Dasar', color:'#C9962B'};
+  return {label:'Perlu Intervensi Khusus', color:'#C63A3A'};
+}
+
+function viewResult(key){
+  activeSubjectKey = key;
+  const subj = SUBJECTS.find(s=>s.key===key);
+  const st = progressData.subjects[key];
+  const answers = st.answers;
+  const pct = Math.round((st.score/subj.questions.length)*100);
+  const kat = kategoriFor(pct);
+
+  document.getElementById('resultScoreBig').textContent = st.score+'/'+subj.questions.length;
+  document.getElementById('resultSubjName').textContent = subj.icon+' '+subj.name+' · '+pct+'%';
+  document.getElementById('resultKategori').textContent = kat.label;
+
+  const letters = ['A','B','C','D'];
+  const reviewBox = document.getElementById('resultReview');
+  reviewBox.innerHTML = subj.questions.map((q,i)=>{
+    const userAns = answers[i];
+    const correct = userAns === q.ans;
+    let html = `<div class="review-item"><div class="rq">${i+1}. ${q.q}</div>`;
+    if(userAns !== null && userAns !== undefined){
+      html += `<div class="ra ${correct?'correct':'wrong'}">Jawabanmu: ${letters[userAns]}. ${q.opts[userAns]} ${correct?'✓ Benar':'✕ Kurang tepat'}</div>`;
+    } else {
+      html += `<div class="ra wrong">Tidak dijawab</div>`;
+    }
+    if(!correct){
+      html += `<div class="ra correct">Kunci: ${letters[q.ans]}. ${q.opts[q.ans]}</div>`;
+    }
+    html += `</div>`;
+    return html;
+  }).join('');
+
+  showScreen('result');
+}
+
+/* ============================================================
+   FINAL SUMMARY
+   ============================================================ */
+function renderFinal(){
+  if(!progressData) return;
+  let totalScore = 0, totalMax = 0, doneCount = 0;
+  const rows = SUBJECTS.map(s=>{
+    const st = progressData.subjects[s.key];
+    totalMax += s.questions.length;
+    let statusTxt = 'Belum Dikerjakan', scoreTxt = '-';
+    if(st.status === 'proses') statusTxt = 'Sedang Dikerjakan';
+    if(st.status === 'selesai'){
+      statusTxt = 'Selesai';
+      scoreTxt = st.score+' / '+s.questions.length;
+      totalScore += st.score;
+      doneCount++;
+    }
+    return `<tr><td>${s.icon} ${s.name}</td><td>${statusTxt}</td><td>${scoreTxt}</td></tr>`;
+  }).join('');
+  document.getElementById('finalTableBody').innerHTML = rows;
+
+  const pct = totalMax>0 ? Math.round((totalScore/totalMax)*100) : 0;
+  const kat = kategoriFor(pct);
+  document.getElementById('finalScoreBig').textContent = totalScore+'/'+totalMax;
+  document.getElementById('finalSubText').textContent = doneCount+' dari '+SUBJECTS.length+' mata pelajaran telah diselesaikan · Capaian '+pct+'%';
+  document.getElementById('finalKategori').textContent = kat.label;
+}
+</script>
+</body>
+</html>
